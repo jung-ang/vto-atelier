@@ -5,6 +5,8 @@ VTO Atelier는 사용자의 체형을 반영한 3D 아바타에 옷을 입혀 �
 ## 데모
 
 [VTO Atelier 데모 열기](https://demo.d3epklfcc6y9gy.amplifyapp.com/)
+id : user
+pw : 1234567
 
 ## 사용 방법
 
