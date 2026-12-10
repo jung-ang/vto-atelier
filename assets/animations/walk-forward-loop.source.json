@@ -1,0 +1,32 @@
+{
+  "name": "Walk forward loop (in place)",
+  "author": "Quaternius / Universal Animation Library 2",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author_page": "https://quaternius.itch.io/universal-animation-library-2",
+  "download_url": "https://kinemiq.app/wp-content/kinemiq-app/library/clips/walk_fwd_loop.glb",
+  "intermediary": "KinemIQ: retargeted onto UAL character, sampled at 30 fps",
+  "source_clip": "Walk_Fwd_Loop_Armature.001",
+  "changes": [
+    "Converted GLB animation into BVH with rest rotations baked into joint offsets",
+    "Mapped 22 humanoid joint names for VTO retargeter",
+    "Removed horizontal root displacement; preserved vertical bob",
+    "Removed duplicate closing sample to preserve the 1.3333-second loop period"
+  ],
+  "validation": {
+    "source": "walk-loop-ual2",
+    "frames": 40,
+    "fps": 29.999998435378156,
+    "period": 1.3333333730697632,
+    "joints": 22,
+    "endpointGapMM": 0.0009111130874071341,
+    "endpointAngleDegrees": 0,
+    "rootXZDrift": 0,
+    "maxBVHFKDifferenceMM": 0.0003899321126439592,
+    "rootXZDriftCM": 0
+  },
+  "files": {
+    "walk-forward-loop.bvh": "dcf61e69d37e80f2fbb22fdbcdf893f45b3910a0f29ff08463a9ec0c67388032",
+    "walk-forward-source.glb": "a6212b5f39e546f421f72b3e7b628db4d83e59c66e3affea83664bc507aa2118"
+  }
+}

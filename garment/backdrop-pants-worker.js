@@ -1,0 +1,2 @@
+import {bakeBackdropPants} from './backdrop-pants-core.js';
+self.onmessage=async({data:pantsWorkerData})=>{try{const pantsWorkerPart=await bakeBackdropPants(pantsWorkerData.avatar,pantsWorkerData.options,pantsWorkerPoint=>self.postMessage({progress:pantsWorkerPoint}));self.postMessage({part:pantsWorkerPart});}catch(caughtFailure){self.postMessage({error:caughtFailure.stack||caughtFailure.message});}};

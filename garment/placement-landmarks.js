@@ -1,0 +1,47 @@
+
+
+
+
+import {fitDispatchSpans} from './dispatch-span-placement.js';
+export const PLACEMENT_LANDMARK_VERSION=5;
+const dot=(dotFirst,dotSecond)=>dotFirst.reduce((placementLandmarksSample,placementLandmarksCoordX,placementLandmarksComponentIndex)=>placementLandmarksSample+placementLandmarksCoordX*dotSecond[placementLandmarksComponentIndex],0),sub=(subFirst,subSecond)=>subFirst.map((firstComponent,firstIndex)=>firstComponent-subSecond[firstIndex]);
+const cross=(crossFirst,crossSecond)=>[crossFirst[1]*crossSecond[2]-crossFirst[2]*crossSecond[1],crossFirst[2]*crossSecond[0]-crossFirst[0]*crossSecond[2],crossFirst[0]*crossSecond[1]-crossFirst[1]*crossSecond[0]];
+const unit=unitFirst=>{const unitLower=Math.hypot(...unitFirst);return unitLower>1e-10?unitFirst.map(firstComponent=>firstComponent/unitLower):null;};
+const xyz=(xyzPoint,xyzIndex)=>[xyzPoint[4*xyzIndex],xyzPoint[4*xyzIndex+1],xyzPoint[4*xyzIndex+2]];
+export function alignSewnLandmarks(vertexPositions,alignSewnLandmarksOwners,alignSewnLandmarksSeams,alignSewnLandmarksDispatches,alignSewnLandmarksShift,alignSewnLandmarksAttachments=[]){
+ const region=regionOffset=>regionOffset.panel.arrangement.name||'',alignSewnLandmarksNeck=[...alignSewnLandmarksOwners.values()].filter(placementLandmarksOffset=>/^Neck(?:_|$)/.test(region(placementLandmarksOffset))),alignSewnLandmarksTorso=[...alignSewnLandmarksOwners.values()].filter(placementLandmarksOffset=>/^Body(?:_|$)/.test(region(placementLandmarksOffset)));
+ const computedResult={version:PLACEMENT_LANDMARK_VERSION,method:'authored-seam rigid landmark placement',applied:false,moves:[]};
+ if(!alignSewnLandmarksNeck.length||!alignSewnLandmarksTorso.length)return computedResult;
+ const alignSewnLandmarksNeckSlots=new Set(alignSewnLandmarksNeck.map(neckItem=>neckItem.panel.slot)),alignSewnLandmarksTorsoSlots=new Set(alignSewnLandmarksTorso.map(torsoItem=>torsoItem.panel.slot));
+ function pairs(pairsFrom,pairsTo){const outputBuffer=[];for(const seamItem of alignSewnLandmarksSeams){let pairsFirst,pairsSecond;if(pairsFrom.has(seamItem[0].slot)&&pairsTo.has(seamItem[1].slot))[pairsFirst,pairsSecond]=seamItem;else if(pairsFrom.has(seamItem[1].slot)&&pairsTo.has(seamItem[0].slot))[pairsSecond,pairsFirst]=seamItem;else continue;const pairsA=alignSewnLandmarksOwners.get(pairsFirst.slot),pairsB=alignSewnLandmarksOwners.get(pairsSecond.slot);if(!pairsA||!pairsB||pairsFirst.ids.length!==pairsSecond.ids.length)continue;for(let identifierIndex=0;identifierIndex<pairsFirst.ids.length;identifierIndex++)if(pairsFirst.ids[identifierIndex]<pairsA.panel.n&&pairsSecond.ids[identifierIndex]<pairsB.panel.n)outputBuffer.push([pairsFirst.ids[identifierIndex]+pairsA.start,pairsSecond.ids[identifierIndex]+pairsB.start]);}return outputBuffer;}
+ const alignSewnLandmarksLinks=pairs(alignSewnLandmarksNeckSlots,alignSewnLandmarksTorsoSlots);if(alignSewnLandmarksLinks.length<3)return computedResult;
+ const alignSewnLandmarksAnchor=alignSewnLandmarksNeck.find(neckItem=>alignSewnLandmarksLinks.some(([linkItem])=>linkItem>=neckItem.start&&linkItem<neckItem.start+neckItem.panel.n)),alignSewnLandmarksDispatch=alignSewnLandmarksDispatches.find(dispatchItem=>dispatchItem.name===region(alignSewnLandmarksAnchor));if(!alignSewnLandmarksDispatch)return computedResult;
+ const alignSewnLandmarksAxis=unit(alignSewnLandmarksDispatch.matrix.map(matrixItem=>matrixItem[1]));if(!alignSewnLandmarksAxis)return computedResult;
+ const alignSewnLandmarksOrigin=alignSewnLandmarksDispatch.matrix.map((matrixItem,matrixIndex)=>matrixItem[3]*.001-alignSewnLandmarksShift[matrixIndex]);
+
+
+ let alignSewnLandmarksCo=0,alignSewnLandmarksSi=0;
+ for(const [linkItem,linkItem2]of alignSewnLandmarksLinks){const alignSewnLandmarksAv=sub(xyz(vertexPositions,linkItem),alignSewnLandmarksOrigin),alignSewnLandmarksBv=sub(xyz(vertexPositions,linkItem2),alignSewnLandmarksOrigin),alignSewnLandmarksComponentU=unit(alignSewnLandmarksAv.map((avItem,avIndex)=>avItem-dot(alignSewnLandmarksAv,alignSewnLandmarksAxis)*alignSewnLandmarksAxis[avIndex])),alignSewnLandmarksVertex=unit(alignSewnLandmarksBv.map((bvItem,bvIndex)=>bvItem-dot(alignSewnLandmarksBv,alignSewnLandmarksAxis)*alignSewnLandmarksAxis[bvIndex]));if(alignSewnLandmarksComponentU&&alignSewnLandmarksVertex){alignSewnLandmarksCo+=dot(alignSewnLandmarksComponentU,alignSewnLandmarksVertex);alignSewnLandmarksSi+=dot(alignSewnLandmarksAxis,cross(alignSewnLandmarksComponentU,alignSewnLandmarksVertex));}}
+ const angleRadians=Math.atan2(alignSewnLandmarksSi,alignSewnLandmarksCo),alignSewnLandmarksComponent=Math.cos(angleRadians),alignSewnLandmarksSample=Math.sin(angleRadians);
+ const alignSewnLandmarksNeckParts=new Set(alignSewnLandmarksNeck.map(neckItem=>neckItem.panel.slot));for(const valueItem of alignSewnLandmarksOwners.values())if(/^Neck(?:_|$)/.test(region(valueItem)))alignSewnLandmarksNeckParts.add(valueItem.panel.slot);
+ for(const valueItem of alignSewnLandmarksOwners.values())if(alignSewnLandmarksNeckParts.has(valueItem.panel.slot)){for(let elementIndex=0;elementIndex<valueItem.panel.n;elementIndex++){const alignSewnLandmarksIndex=valueItem.start+elementIndex,alignSewnLandmarksSample2=sub(xyz(vertexPositions,alignSewnLandmarksIndex),alignSewnLandmarksOrigin),alignSewnLandmarksVertex=cross(alignSewnLandmarksAxis,alignSewnLandmarksSample2),alignSewnLandmarksFirst=dot(alignSewnLandmarksAxis,alignSewnLandmarksSample2);for(let alignSewnLandmarksComponentIndex=0;alignSewnLandmarksComponentIndex<3;alignSewnLandmarksComponentIndex++)vertexPositions[4*alignSewnLandmarksIndex+alignSewnLandmarksComponentIndex]=alignSewnLandmarksOrigin[alignSewnLandmarksComponentIndex]+alignSewnLandmarksComponent*alignSewnLandmarksSample2[alignSewnLandmarksComponentIndex]+alignSewnLandmarksSample*alignSewnLandmarksVertex[alignSewnLandmarksComponentIndex]+(1-alignSewnLandmarksComponent)*alignSewnLandmarksFirst*alignSewnLandmarksAxis[alignSewnLandmarksComponentIndex];}computedResult.moves.push({panel:valueItem.panel.slot,kind:'neck-phase',angleDegrees:angleRadians*180/Math.PI});}
+ const alignSewnLandmarksPlaced=new Set(alignSewnLandmarksNeckParts),alignSewnLandmarksTransforms=new Map();
+ const move=(moveOffset,moveT,moveKind)=>{for(let elementIndex=0;elementIndex<moveOffset.panel.n;elementIndex++){const moveIndex=moveOffset.start+elementIndex,moveSample=xyz(vertexPositions,moveIndex),movePoint=moveT.apply(moveSample);for(let moveComponentIndex=0;moveComponentIndex<3;moveComponentIndex++)vertexPositions[4*moveIndex+moveComponentIndex]=movePoint[moveComponentIndex];}const previousState=alignSewnLandmarksTransforms.get(moveOffset.panel.slot);alignSewnLandmarksTransforms.set(moveOffset.panel.slot,previousState?{...moveT,apply:placementLandmarksPoint=>moveT.apply(previousState.apply(placementLandmarksPoint))}:moveT);alignSewnLandmarksPlaced.add(moveOffset.panel.slot);computedResult.moves.push({panel:moveOffset.panel.slot,kind:moveKind,delta:moveT.delta,angleDegrees:moveT.angleDegrees||0});};
+
+
+ for(let torsoIndex=0;torsoIndex<alignSewnLandmarksTorso.length;torsoIndex++){let hasChanged=false;for(const torsoItem of alignSewnLandmarksTorso)if(!alignSewnLandmarksPlaced.has(torsoItem.panel.slot)){
+  const alignSewnLandmarksMatches=pairs(new Set([torsoItem.panel.slot]),alignSewnLandmarksPlaced);if(alignSewnLandmarksMatches.length<2)continue;
+  const alignSewnLandmarksBodyDispatch=alignSewnLandmarksDispatches.find(dispatchItem=>dispatchItem.name===region(torsoItem)),alignSewnLandmarksCoordY=unit(alignSewnLandmarksBodyDispatch?.matrix.map(matrixItem=>matrixItem[1])||[0,1,0]);if(!alignSewnLandmarksCoordY)continue;
+  let dataOffset=0;for(const [matcheItem,matcheItem2]of alignSewnLandmarksMatches)dataOffset+=dot(sub(xyz(vertexPositions,matcheItem2),xyz(vertexPositions,matcheItem)),alignSewnLandmarksCoordY);dataOffset/=alignSewnLandmarksMatches.length;const alignSewnLandmarksDelta=alignSewnLandmarksCoordY.map(coordYItem=>coordYItem*dataOffset);
+  move(torsoItem,{delta:alignSewnLandmarksDelta,apply:placementLandmarksPoint=>placementLandmarksPoint.map((pointItem,pointIndex)=>pointItem+alignSewnLandmarksDelta[pointIndex])},'neck/shoulder-height');hasChanged=true;
+ }if(!hasChanged)break;}
+
+
+
+ computedResult.dispatchSpans=fitDispatchSpans(vertexPositions,alignSewnLandmarksOwners,alignSewnLandmarksSeams,alignSewnLandmarksDispatches,alignSewnLandmarksShift,move);
+
+
+ for(let attachmentIndex=0;attachmentIndex<alignSewnLandmarksAttachments.length;attachmentIndex++)for(const attachmentItem of alignSewnLandmarksAttachments)if(!alignSewnLandmarksPlaced.has(attachmentItem.panel)&&alignSewnLandmarksTransforms.has(attachmentItem.parent)){const alignSewnLandmarksOffset=alignSewnLandmarksOwners.get(attachmentItem.panel);if(alignSewnLandmarksOffset)move(alignSewnLandmarksOffset,alignSewnLandmarksTransforms.get(attachmentItem.parent),'sewn-attachment');}
+ const alignSewnLandmarksDistances=alignSewnLandmarksLinks.map(([linkItem,linkItem2])=>Math.hypot(...sub(xyz(vertexPositions,linkItem),xyz(vertexPositions,linkItem2))));
+ computedResult.applied=true;computedResult.neckPhaseDegrees=angleRadians*180/Math.PI;computedResult.neckSeamMeanMM=1000*alignSewnLandmarksDistances.reduce((placementLandmarksFirst,placementLandmarksSecond)=>placementLandmarksFirst+placementLandmarksSecond,0)/alignSewnLandmarksDistances.length;computedResult.neckSeamMaxMM=1000*Math.max(...alignSewnLandmarksDistances);return computedResult;
+}

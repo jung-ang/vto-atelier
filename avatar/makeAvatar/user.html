@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>아바타 만들기 · VTO Atelier</title>
+ <link rel="stylesheet" href="../../ui/atelier-palette.css">
+ <link rel="stylesheet" href="./user.css">
+</head>
+<body>
+ <div class="avatar-editor">
+  <header class="editor-header">
+   <div class="editor-title"><h1>아바타 만들기</h1></div>
+   <p id="editorStatus" class="editor-status" role="status">아바타 불러오는 중…</p>
+   <button id="closeEditor" class="editor-close" type="button" aria-label="아바타 만들기 닫기" hidden></button>
+  </header>
+  <main class="avatar-stage" aria-label="아바타 미리보기" aria-busy="true">
+   <div class="view-tools" role="group" aria-label="미리보기 시점">
+    <button id="front" type="button" aria-pressed="true" disabled>정면</button>
+    <button id="side" type="button" aria-pressed="false" disabled>측면</button>
+    <button id="frame" type="button" aria-label="전체 보기" title="전체 보기" disabled></button>
+   </div>
+   <div class="preview-model">
+    <canvas id="view" aria-label="아바타 미리보기. 드래그로 회전, 휠로 확대 및 축소"></canvas>
+    <button id="regionMarker" class="region-marker" type="button" hidden></button>
+   </div>
+  </main>
+  <aside class="editor-controls" aria-label="체형 조절">
+   <div class="editor-scroll">
+    <section class="editor-section" aria-labelledby="presetTitle">
+     <h2 id="presetTitle">시작 체형</h2>
+     <div class="body-presets" role="group" aria-label="시작 체형">
+      <button type="button" data-preset="slim" aria-pressed="false" disabled>슬림</button>
+      <button type="button" data-preset="standard" aria-pressed="true" disabled>평균</button>
+      <button type="button" data-preset="large" aria-pressed="false" disabled>큰 체형</button>
+     </div>
+     <div id="bodyDimensions" class="editor-dimensions"></div>
+     <details id="dimensionDetails"><summary>둘레 치수</summary><div id="circumferenceDimensions" class="editor-dimensions"></div></details>
+    </section>
+    <section class="editor-section" aria-labelledby="regionTitle">
+     <h2 id="regionTitle">부위 조절</h2>
+     <div class="region-choice" role="group" aria-label="조절할 부위">
+      <button type="button" data-region="shoulders" aria-controls="regionControls" aria-pressed="true" disabled>어깨</button>
+      <button type="button" data-region="torso" aria-controls="regionControls" aria-pressed="false" disabled>몸통</button>
+      <button type="button" data-region="arms" aria-controls="regionControls" aria-pressed="false" disabled>팔</button>
+      <button type="button" data-region="neck" aria-controls="regionControls" aria-pressed="false" disabled>목</button>
+     </div>
+     <div id="regionControls" class="region-controls">
+      <div id="torsoControls" hidden>
+       <section aria-labelledby="chestTitle">
+        <h3 id="chestTitle">가슴</h3>
+        <div id="chestFeatures"></div>
+       </section>
+       <details id="trunkDetails">
+        <summary>배 · 상체</summary>
+        <div id="trunkFeatures"></div>
+       </details>
+      </div>
+     </div>
+    </section>
+   </div>
+   <footer class="editor-footer">
+    <p id="saveStatus" class="save-status" role="status"></p>
+    <button id="resetAll" type="button" disabled>초기화</button>
+    <button id="save" type="button" disabled>저장</button>
+   </footer>
+  </aside>
+ </div>
+ <script type="module" src="./user.js"></script>
+</body>
+</html>

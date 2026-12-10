@@ -1,0 +1,65 @@
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { font: var(--text-base)/1.5 var(--font-ui); color: var(--text-primary); background: var(--surface-base); }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button, .file, select, summary { cursor: pointer; }
+button, .file, select, input[type=number] { min-height: var(--control-height); border: 1px solid transparent; border-radius: var(--radius); padding: var(--space-1) var(--space-2); background: var(--surface-raised); }
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); white-space: nowrap; }
+button, .file, select { transition: background-color var(--duration), color var(--duration); }
+button:hover, .file:hover, select:hover { background: var(--surface-hover); }
+button:active { background: var(--surface-selected); }
+button.active, button[aria-pressed=true] { color: var(--accent); background: var(--surface-selected); }
+button:disabled, .file:has(input:disabled) { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon { width: var(--icon-size); height: var(--icon-size); flex: 0 0 var(--icon-size); stroke-width: var(--icon-stroke); vertical-align: middle; }
+[data-icon] { align-items: center; gap: var(--space-2); }
+.icon-button { padding: var(--space-1); width: 28px; height: 28px; flex-shrink: 0; background: transparent; }
+.spacer { flex: 1; min-width: var(--space-2); }
+h1, h2, h3, h4, p { margin: 0; }
+h2 { font-size: var(--text-sm); font-weight: 600; display: flex; align-items: center; }
+p, small { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.65; overflow-wrap: anywhere; }
+small { display: block; }
+.brand { display: flex; align-items: baseline; gap: 7px; font-size: 17px; font-weight: 650; letter-spacing: 1px; }
+.brand span { font-size: 10px; letter-spacing: 1.8px; color: var(--text-muted); font-weight: 500; }
+aside { min-width: 0; min-height: 0; background: var(--surface-panel); }
+.item-name { font-weight: 500; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.item-meta { font: 10px/1.6 var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
+.eyebrow { font-size: 10px; letter-spacing: 1px; color: var(--text-muted); }
+.canvas-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#view { display: block; width: 100%; height: 100%; touch-action: none; }
+kbd { font: 9px/1.5 var(--font-mono); color: var(--text-secondary); margin-right: 3px; }
+.setting-group { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: var(--space-4); margin: 0; min-width: 0; }
+.setting-group > h3 { font-size: var(--text-sm); font-weight: 600; margin: 0 0 var(--space-3); color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2); }
+.setting-group > h3 > button { width: 100%; justify-content: flex-start; padding: 0; min-height: 24px; font-weight: 600; background: transparent; white-space: normal; text-align: left; }
+.setting-group > h3 > button::before { content: ''; border: 3px solid transparent; border-left-color: var(--text-muted); flex-shrink: 0; }
+.setting-group > h3 > button[aria-expanded=true]::before { border-left-color: transparent; border-top-color: var(--text-muted); margin-top: 3px; }
+.setting-group p { margin-bottom: var(--space-3); }
+.setting-group label { display: block; margin: var(--space-3) 0 var(--space-1); font-size: var(--text-sm); color: var(--text-secondary); }
+.setting-group label:has(input[type=checkbox]) { display: flex; align-items: flex-start; gap: var(--space-2); line-height: 1.7; }
+input[type=checkbox] { accent-color: var(--accent-fill); width: 14px; height: 14px; flex: 0 0 14px; margin: 3px 0 0; }
+input[type=range] { accent-color: var(--accent-fill); width: 100%; min-width: 0; }
+input[type=number], select { width: 100%; min-width: 0; background: var(--surface-input); border-color: var(--control-line); font-size: var(--text-sm); padding: 4px var(--space-2); }
+.setting-group > small, .setting-body > small { margin-top: var(--space-2); font-size: var(--text-xs); }
+.buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2); margin: var(--space-3) 0; }
+.buttons button { font-size: var(--text-xs); white-space: normal; padding: var(--space-1) var(--space-2); }
+pre { font: var(--text-xs)/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-2) 0; }
+footer { min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: 4px var(--space-3); border-top: 1px solid var(--line); background: var(--surface-base); color: var(--text-muted); font: 10px/1.6 var(--font-mono); flex-shrink: 0; }
+.avatar-palette{display:none}
+.avatar-custom-color{display:flex;align-items:center;gap:var(--space-2)}
+.avatar-custom-color input[type=color]{width:48px;height:36px;padding:2px}
+.avatar-custom-color output{font-family:var(--font-mono)}
+#error { flex: 0 0 100%; max-height: 70px; overflow: auto; margin: 0; color: var(--danger); white-space: pre-wrap; font-size: var(--text-xs); }
+#error:empty { display: none; }
+dialog { width: min(480px,calc(100vw - 32px)); max-height: 80dvh; padding: var(--space-5); border: 1px solid var(--control-line); border-radius: 5px; background: var(--surface-panel); color: var(--text-primary); }
+dialog::backdrop { background: #08090bbc; }
+.wardrobe-modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.wardrobe-modal-head h2 { font-size: var(--text-lg); }
+#wardrobeOptions { display: grid; gap: 1px; max-height: 48dvh; overflow: auto; margin: var(--space-3) 0; }
+.wardrobe-choice { display: flex; align-items: flex-start; flex-direction: column; text-align: left; white-space: normal; overflow-wrap: anywhere; border: 0; border-radius: 0; padding: var(--space-3); background: var(--surface-base); }
+.wardrobe-choice[aria-pressed=true] { color: var(--accent); background: var(--surface-selected); }
+.wardrobe-choice strong { font-size: var(--text-sm); }
+#wardrobeDialogStatus { min-height: 20px; }
+* { scrollbar-width: thin; scrollbar-color: var(--control-line) transparent; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

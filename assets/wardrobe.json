@@ -1,0 +1,62 @@
+{
+  "items": [
+    {
+      "path": "UNICLO_Shirts_M.garment",
+      "slot": "inner",
+      "productId": "super-non-iron-shirt",
+      "productTitle": "슈퍼논아이론셔츠",
+      "size": "M"
+    },
+    {
+      "path": "UNICLO_Shirts_L.garment",
+      "slot": "inner",
+      "productId": "super-non-iron-shirt",
+      "productTitle": "슈퍼논아이론셔츠",
+      "size": "L"
+    },
+    {
+      "path": "UNICLO_Shirts_XL.garment",
+      "slot": "inner",
+      "productId": "super-non-iron-shirt",
+      "productTitle": "슈퍼논아이론셔츠",
+      "size": "XL"
+    },
+    {
+      "path": "UNICLO_Shirts_XXL.garment",
+      "slot": "inner",
+      "productId": "super-non-iron-shirt",
+      "productTitle": "슈퍼논아이론셔츠",
+      "size": "XXL"
+    },
+    {
+      "path": "olive-contrast-polo.garment",
+      "slot": "inner",
+      "title": "올리브 배색 폴로",
+      "commerce": {"priceKRW": 39000, "priceType": "demo"}
+    },
+    {
+      "path": "red-colorblock-track-jacket.garment",
+      "slot": "inner",
+      "title": "레드 배색 트랙 재킷",
+      "commerce": {"priceKRW": 79000, "priceType": "demo"}
+    },
+    {
+      "path": "burgundy-trim-polo.garment",
+      "slot": "inner",
+      "title": "버건디 라인 폴로",
+      "commerce": {"priceKRW": 45000, "priceType": "demo"}
+    },
+    {
+      "path": "charcoal-highneck-jacket.garment",
+      "slot": "inner",
+      "title": "차콜 하이넥 집업",
+      "commerce": {"priceKRW": 89000, "priceType": "demo"}
+    },
+    {
+      "path": "plum-brown-hoodie.garment",
+      "slot": "inner",
+      "title": "플럼 브라운 후디",
+      "commerce": {"priceKRW": 59000, "priceType": "demo"}
+    }
+  ]
+}

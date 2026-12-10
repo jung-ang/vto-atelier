@@ -1,0 +1,11 @@
+ 
+ 
+ 
+export function repairInitialOverlap(targetAvatar,repairInitialOverlapPoint,repairInitialOverlapSdf,repairInitialOverlapGap=.007,repairInitialOverlapGuide=null){
+ if(!targetAvatar.vertices||!repairInitialOverlapGuide||repairInitialOverlapSdf(...repairInitialOverlapPoint)>=.002)return null;
+ const repairInitialOverlapSample=repairInitialOverlapGuide.source||repairInitialOverlapPoint,repairInitialOverlapDifference=repairInitialOverlapSample.map((sampleItem,sampleIndex)=>sampleItem-repairInitialOverlapGuide.origin[sampleIndex]),repairInitialOverlapAlong=repairInitialOverlapDifference.reduce((initialContactSample,initialContactCoordX,initialContactComponentIndex)=>initialContactSample+initialContactCoordX*repairInitialOverlapGuide.axis[initialContactComponentIndex],0),repairInitialOverlapRadial=repairInitialOverlapDifference.map((differenceItem,differenceIndex)=>differenceItem-repairInitialOverlapAlong*repairInitialOverlapGuide.axis[differenceIndex]),spanLength=Math.hypot(...repairInitialOverlapRadial);
+ if(spanLength<1e-8)return null;const repairInitialOverlapDirection=repairInitialOverlapRadial.map(radialItem=>radialItem/spanLength),at=atFraction=>repairInitialOverlapPoint.map((pointItem,pointIndex)=>pointItem+atFraction*repairInitialOverlapDirection[pointIndex]),guideDiameter=repairInitialOverlapGuide.diameter;
+ let repairInitialOverlapLowerBound=0,repairInitialOverlapUpperBound=Math.min(.004,guideDiameter);
+ while(repairInitialOverlapUpperBound<=guideDiameter){const fieldValue=repairInitialOverlapSdf(...at(repairInitialOverlapUpperBound));if(Number.isFinite(fieldValue)&&fieldValue>=repairInitialOverlapGap){for(let repairInitialOverlapIndex=0;repairInitialOverlapIndex<14;repairInitialOverlapIndex++){const repairInitialOverlapMiddle=(repairInitialOverlapLowerBound+repairInitialOverlapUpperBound)/2;if(repairInitialOverlapSdf(...at(repairInitialOverlapMiddle))>=repairInitialOverlapGap)repairInitialOverlapUpperBound=repairInitialOverlapMiddle;else repairInitialOverlapLowerBound=repairInitialOverlapMiddle;}return at(repairInitialOverlapUpperBound);}if(repairInitialOverlapUpperBound===guideDiameter)break;repairInitialOverlapLowerBound=repairInitialOverlapUpperBound;repairInitialOverlapUpperBound=Math.min(guideDiameter,repairInitialOverlapUpperBound*2);}
+ return null;
+}

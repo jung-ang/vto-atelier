@@ -1,0 +1,58 @@
+import {encodeStartupGraph} from '../shared/io/startup-graph.js';
+import {packGarments} from '../garment/blend.js';
+import {combineSelfTopology} from '../garment/prepared-part.js';
+import {clothSurfaceTopology} from '../collision/cloth-surface.js';
+                                                                                       
+import fs from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {encodePrepared,decodePrepared} from '../shared/io/precomputed.js';
+import {readGarment,buildImportedGarment} from '../garment/garment-import.js';
+import {prepareSimulationGarment} from '../garment/simulation-mesh.js';
+import {preparePart} from '../garment/prepared-part.js';
+import {loadAvatar,sdfRaw} from '../avatar/loadAvatar/avatar.js';
+import {applyDefaultWalk} from '../avatar/loadAvatar/default-walk.js';
+import {buildCollisionMesh,prepareMotionCollisionMesh} from '../avatar/loadAvatar/collision-mesh.js';
+import {backdropPantsKey,bakeBackdropPants} from '../garment/backdrop-pants-core.js';
+import {backgroundMotionKey} from '../garment/background-motion-file.js';
+import {defaultFitIdentity} from './default-fit-identity.mjs';
+import {decodeFittedFile} from '../shared/io/fitted-state.js';
+const root=new URL('../',import.meta.url),read=path=>fs.readFile(new URL(path,root));
+globalThis.fetch=async input=>{const url=new URL(input);if(url.protocol!=='file:')throw Error('Local preprocessing only');try{return new Response(await fs.readFile(fileURLToPath(url)));}catch{return new Response('',{status:404});}};
+let avatar;
+globalThis.self={postMessage:message=>{if(message.error)throw Error(message.error);if(message.result)avatar=message.result;}};
+await import('../avatar/loadAvatar/man-worker.js');
+console.log('Preparing default avatar');
+await self.onmessage({data:{file:new File([await read('assets/maker-default.man')],'maker-default.man'),bodyBake:'cpu',pose:'apose'}});
+if(!avatar)throw Error('Avatar preparation failed');
+await applyDefaultWalk(avatar,{replace:true});await loadAvatar(avatar);
+avatar.cpuStaticCollisionMesh=buildCollisionMesh(avatar,{preserveSkin:false});avatar.collisionMesh=avatar.cpuStaticCollisionMesh;prepareMotionCollisionMesh(avatar);
+const options={spacing:20,sourceMaterial:'garment',constraintModel:'triangle',dispatchPlacement:'auto',guard:true,pantsHem:.3,legHem:.42};
+console.log('Preparing default garment');
+const garment=await readGarment(new File([await read('assets/garment/UNICLO_Shirts_L.garment')],'UNICLO_Shirts_L.garment'),{decodeImages:false});
+const upper=buildImportedGarment(prepareSimulationGarment(garment,{spacing:20}),avatar,{protect:true,sdf:sdfRaw});preparePart(upper,true,true);
+Object.assign(upper,{slot:'inner',title:'UNICLO_Shirts_L.garment',asset:'asset:UNICLO_Shirts_L.garment'});
+console.log('Preparing background pants');
+let pants=decodePrepared(gunzipSync(await read('assets/base.backdrop-pants.bin.gz'))).part;
+if(pants.backdrop?.key!==backdropPantsKey(avatar,{hem:.3,legHem:.42,triangleMode:true,density:true}))pants=await bakeBackdropPants(avatar,{hem:.3,legHem:.42,triangleMode:true,density:true});
+const motion=decodePrepared(gunzipSync(await read('assets/base.backdrop-motion.bin.gz')));
+if(motion.signature===backgroundMotionKey(avatar,pants))pants.motionFrames=motion;
+const sources={};
+for(const path of ['assets/maker-default.man','assets/garment/UNICLO_Shirts_L.garment','assets/animations/walk-forward-loop.bvh'])sources[path]=createHash('sha256').update(await read(path)).digest('hex');
+const bundle={version:1,options,sources,avatar,parts:[upper,pants]};
+const mesh=bundle.mesh=packGarments(bundle.parts,p=>p.prepared.material);
+const identity=await defaultFitIdentity(avatar,mesh);
+const fittedBytes=await read('assets/base.fitted.bin.gz');
+const {state}=await decodeFittedFile(fittedBytes,identity,mesh);
+const fitFile=decodePrepared(gunzipSync(fittedBytes));
+bundle.fitState=state;bundle.fitIdentity=identity;bundle.fitChecksum=fitFile.checksum;
+mesh.p.set(state.p);
+for(const [i,g]of mesh.groups.entries()){const saved=bundle.fitState.groups[i];if(g.asset!==saved.asset||g.count!==saved.count||g.slot!==saved.slot)throw Error('Saved fit group mismatch');g.weldPairs=saved.weldPairs;g.weldCandidates=saved.weldCandidates;g.frozen=saved.frozen;}
+                                                                             
+                                                                   
+const topology=clothSurfaceTopology(mesh,combineSelfTopology(bundle.parts).data);mesh.recoveryMask=topology?new Uint8Array(topology.data.subarray(topology.data[7],topology.data[7]+mesh.p.length/4)):new Uint8Array(mesh.p.length/4);
+bundle.workerMesh={...mesh,display:null,preparedParts:bundle.parts.map(p=>({p:p.p,prepared:{self:p.prepared.self}})),groups:mesh.groups.map(g=>({...g,appearance:null}))};
+const bytes=gzipSync(encodePrepared(encodeStartupGraph(bundle)));await fs.writeFile(new URL('assets/base.startup.bin.gz',root),bytes);
+await fs.writeFile(new URL('assets/default-startup.json',root),JSON.stringify({enabled:true,fitChecksum:fitFile.checksum,fitIdentity:fitFile.identity,version:1,file:'base.startup.bin.gz',sha256:createHash('sha256').update(bytes).digest('hex'),sources,options})+'\n');
+console.log(JSON.stringify({bytes:bytes.length,upper:upper.p.length/4,pants:pants.p.length/4,body:avatar.vertices.length/6,pantsMotion:!!pants.motionFrames}));

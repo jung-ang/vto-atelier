@@ -1,0 +1,304 @@
+.worn-product {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--collection-line);
+  border-radius: 8px;
+  background: var(--collection-paper);
+  box-shadow: var(--collection-shadow);
+  color: var(--collection-ink);
+  font: 400 13px/1.45 var(--font-ui, sans-serif);
+  transform-origin: top left;
+}
+.worn-product[hidden], .worn-product [hidden] { display: none !important; }
+body:not([data-ui=studio]) .worn-product,
+body[data-atelier-screen=shop] .worn-product { display: none; }
+.worn-product__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--collection-surface);
+  object-fit: cover;
+  object-position: center 28%;
+}
+.worn-product__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.worn-product__body { display: grid; align-content: center; gap: 2px; min-width: 0; }
+.worn-product :is(p,h2,h3,h4,dl,dd) { margin: 0; }
+.worn-product__brand {
+  color: var(--collection-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  line-height: 1.35;
+}
+.worn-product__title {
+  color: var(--collection-ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.36;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.worn-product__details { color: var(--collection-muted); font-size: 12px; }
+.worn-product__price { font-weight: 650; font-variant-numeric: tabular-nums; }
+.worn-product__store { color: var(--collection-accent); overflow-wrap: anywhere; }
+.worn-product a[href] {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--collection-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.worn-product a[href]:hover { color: var(--collection-accent-hover); }
+.worn-product a[href]:focus-visible { outline: 2px solid var(--collection-accent); outline-offset: 2px; }
+.worn-product__wear {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 15px;
+  border: 1px solid var(--collection-accent);
+  border-radius: var(--collection-radius);
+  background: var(--collection-accent);
+  color: var(--collection-on-accent);
+  font: 600 13px/1.4 var(--font-ui, sans-serif);
+  touch-action: manipulation;
+}
+.worn-product__wear:enabled:active { background: var(--collection-accent-hover); }
+.worn-product__more { min-width: 0; }
+.worn-product__more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--collection-accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+.worn-product__more summary::-webkit-details-marker { display: none; }
+.worn-product__more summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.worn-product__more[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.worn-product__more summary:focus-visible { outline: 2px solid var(--collection-accent); outline-offset: 2px; }
+.worn-product__description {
+  color: var(--collection-ink);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.worn-product .worn-product__specs { margin-top: 12px; }
+.worn-product__specs > div {
+  display: grid;
+  grid-template-columns: minmax(4em, 30%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--collection-line);
+}
+.worn-product__specs dt { color: var(--collection-muted); }
+.worn-product__specs dd { font-weight: 550; overflow-wrap: anywhere; }
+.worn-product .worn-product__more a[href] { margin-top: 8px; }
+
+#studioViewport > .worn-product {
+  position: absolute;
+  z-index: 2;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: 75px;
+  width: min(222px, calc(100% - 28px));
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+}
+#studioViewport > .worn-product .worn-product__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+}
+#studioViewport > .worn-product :is(.worn-product__brand, .worn-product__store, .worn-product__more) { display: none; }
+#studioViewport > .worn-product .worn-product__title { width: 100%; }
+#studioViewport > .worn-product .worn-product__price { order: 1; }
+#studioViewport > .worn-product .worn-product__details { order: 2; }
+:is(#studioViewport, #wardrobeDialog) > .worn-product:has(> .worn-product__photo[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#studioViewport:has(> .worn-product:not([hidden])) #studioFitStatus {
+  left: auto;
+  right: max(14px, env(safe-area-inset-right));
+}
+body[data-ui=studio]:has(#studioViewport > .worn-product:not([hidden])) > #fitLoadingOverlay {
+  left: auto;
+  right: max(14px, env(safe-area-inset-right));
+}
+
+#wardrobeDialog > .worn-product {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: 100%;
+  max-width: none;
+  margin: 10px 0 2px;
+  box-shadow: none;
+  scrollbar-width: thin;
+}
+@media (max-width: 859px) {
+  body[data-ui=studio]:has(#studioViewport > .worn-product[data-moving]) > #fitLoadingOverlay[data-kind=garment] {
+    display: none;
+  }
+  #wardrobeDialog > .worn-product {
+    --info-photo-width: 50px;
+    --info-indent: calc(var(--info-photo-width) + 12px);
+    display: block;
+    max-height: min(45dvh, 340px);
+    padding: 10px 12px 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #wardrobeDialog > .worn-product:has(> .worn-product__photo[hidden]) { --info-indent: 0px; }
+  #wardrobeDialog > .worn-product > .worn-product__photo {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: var(--info-photo-width);
+  }
+  #wardrobeDialog > .worn-product .worn-product__body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 2px 6px;
+  }
+  #wardrobeDialog > .worn-product:has(> .worn-product__photo:not([hidden])) .worn-product__body::before {
+    content: '';
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: 0;
+    min-height: calc(var(--info-photo-width) * 1.25);
+    pointer-events: none;
+  }
+  #wardrobeDialog .worn-product :is(.worn-product__brand, .worn-product__title) {
+    grid-column: 1 / -1;
+    padding-left: var(--info-indent);
+  }
+  #wardrobeDialog .worn-product__brand { grid-row: 1; }
+  #wardrobeDialog .worn-product__title { grid-row: 2; }
+  #wardrobeDialog .worn-product__price {
+    grid-column: 1;
+    grid-row: 3;
+    padding-left: var(--info-indent);
+  }
+  #wardrobeDialog .worn-product__details { grid-column: 2; grid-row: 3; }
+  #wardrobeDialog .worn-product__body:has(.worn-product__details[hidden]) .worn-product__price {
+    grid-column: 1 / -1;
+  }
+  #wardrobeDialog .worn-product__body:has(.worn-product__price[hidden]) .worn-product__details {
+    grid-column: 1 / -1;
+    padding-left: var(--info-indent);
+  }
+  #wardrobeDialog .worn-product__more {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 8px;
+    border-top: 1px solid var(--collection-line);
+  }
+  #wardrobeDialog .worn-product__wear {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+    justify-self: end;
+    margin-top: 9px;
+    min-height: 44px;
+    padding: 4px 12px;
+  }
+}
+@media (min-width: 860px) {
+  body[data-ui=studio] #wardrobeDialog[data-fitting-tab=inner]:has(> .worn-product:not([hidden])) {
+    --info-width: clamp(210px, 22vw, 310px);
+    --info-gap: clamp(12px, 1.2vw, 20px);
+    --rack-width: min(884px, calc(100vw - var(--info-width) - var(--info-gap) - 32px));
+    --group-left: calc((100vw - var(--info-width) - var(--info-gap) - var(--rack-width)) / 2);
+    width: var(--rack-width);
+    height: 86dvh;
+    left: calc(var(--group-left) + var(--info-width) + var(--info-gap));
+    right: auto;
+    margin-inline: 0;
+  }
+  #wardrobeDialog[data-fitting-tab=inner] > .worn-product {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: var(--group-left);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: var(--info-width);
+    height: 86dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    margin: auto 0;
+    box-shadow: var(--collection-shadow);
+  }
+  #wardrobeDialog > .worn-product .worn-product__photo {
+    flex: none;
+    max-height: 45dvh;
+    border-radius: 7px 7px 0 0;
+  }
+  #wardrobeDialog > .worn-product .worn-product__body {
+    flex: 1 0 auto;
+    align-content: start;
+    gap: 6px;
+    padding: clamp(16px, 1.55vw, 24px);
+  }
+  #wardrobeDialog > .worn-product .worn-product__brand { font-size: 12px; letter-spacing: .09em; }
+  #wardrobeDialog > .worn-product .worn-product__title { font-size: clamp(20px, 1.75vw, 25px); letter-spacing: -.03em; }
+  #wardrobeDialog > .worn-product .worn-product__price { grid-row: 3; font-size: 19px; }
+  #wardrobeDialog > .worn-product .worn-product__more {
+    margin-top: 10px;
+    padding-top: 15px;
+    border-top: 1px solid var(--collection-line);
+  }
+  #wardrobeDialog .worn-product__more[open] > summary { display: none; }
+  #wardrobeDialog .worn-product__more a[href] { min-height: 44px; }
+}
+@media (max-width: 650px) {
+  #studioViewport > .worn-product {
+    left: max(8px, env(safe-area-inset-left));
+    bottom: 77px;
+    width: min(202px, calc(100% - 96px));
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 8px 6px 6px;
+  }
+  #studioViewport > .worn-product .worn-product__title { font-size: 13px; }
+  #studioViewport:has(> .worn-product:not([hidden])) #studioFitStatus { right: 8px; }
+  body[data-ui=studio]:has(#studioViewport > .worn-product:not([hidden])) > #fitLoadingOverlay {
+    top: min(144px, 23dvh);
+    right: max(8px, env(safe-area-inset-right));
+    bottom: auto;
+    max-height: 43dvh;
+    overflow-y: auto;
+  }
+}

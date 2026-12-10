@@ -1,0 +1,18 @@
+                                                                  
+:root{
+ --collection-background:#efe8dd;
+ --collection-paper:#faf7f2;
+ --collection-surface:#efe8dd;
+ --collection-input:#fffdf9;
+ --collection-hover:#e7ded2;
+ --collection-ink:#322b25;
+ --collection-muted:#756653;
+ --collection-accent:#67513d;
+ --collection-accent-hover:#51402f;
+ --collection-on-accent:#faf7f2;
+ --collection-line:#d9cebf;
+ --collection-control-line:#9b8b77;
+ --collection-scrim:#322b2559;
+ --collection-shadow:0 8px 28px #322b2524;
+ --collection-radius:4px;
+}
